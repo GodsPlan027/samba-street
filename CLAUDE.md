@@ -56,7 +56,7 @@ The website's job from December 2026: **fundraising in the Netherlands** (indivi
 - **Photos:** the user chose to keep the stock photos without a "stand-in photos" note.
 - **Test site:** https://test.sambastreet.charity, from the repo `Beekiii/samba-street-test` (git remote `test`, update with `git push test fundraising:main`). The repo variable `NOINDEX=1` makes `BaseLayout` add a noindex tag. DNS: `CNAME test → beekiii.github.io.` at Namecheap.
 - **Going live:** only after the registration. Fill in `FOUNDATION`, `DONATE_LINKS` and `START_BUDGET`, then merge `fundraising` into `main` (steps in README). Afterwards delete the test repo and its DNS record. Don't claim ANBI status before the Belastingdienst grants it.
-- **Text round still to do** (the user wants critical feedback first, then implement), for example "registered … this month" and translating Vince's quote with his approval. Tournaments are "every two months", as in the plan for the school.
+- **Text round done** (2026-12-03, commit 9d5cbfd). The user called it the last change before launch. One thing is still open: the December section says the foundation "is registered … this month", which isn't true yet. The registration takes until about early January 2027 (the user, 2026-12-09), so fix that sentence before going live. Tournaments are "every two months", as in the plan for the school.
 
 Header and footer are shared components (`src/components/SiteHeader.astro`, `SiteFooter.astro`). The header has Our story, Where it goes, Journal (once there are posts) and a yellow Donate button; on phones the links fold into a "Menu" (`<details>`, no JavaScript needed).
 
