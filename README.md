@@ -39,7 +39,16 @@ npm run preview  # preview the built site
 
 ## Donating
 
-The donate buttons lead to `/donate/`. There, people choose monthly or once and an amount, and the button takes them to the payment page of the payment provider. "Give monthly" on the homepage leads to [the stand](#the-stand), and "Donate any amount" under the stand opens `/donate/` with Once selected.
+The donate buttons lead to `/donate/` ("Donate" in December and "Donate any amount" under the stand with Once selected, "Give monthly" with Monthly selected). There, people choose monthly or once and an amount (or their own), fill in their email, and our donate server opens Stripe's payment page.
+
+### The donate server
+
+`server/pay` is a small Cloudflare Worker (account hello@sambastreet.charity). The donate box and the seat ticket post their form to it (`PAYMENTS.server` in `src/site.ts`), and it opens a Stripe Checkout Session with the chosen amount. It puts every gift from the same email on one Stripe customer, so the donor sees everything in the customer portal. Live: `samba-street-pay.sambastreet.workers.dev`; sandbox (test site and `npm run dev`): `samba-street-pay-test.sambastreet.workers.dev`.
+
+- Put a change online: `cd server/pay && npx wrangler deploy --env sandbox` (test first), then `npx wrangler deploy` (live). Tests: `node --test server/pay/src/order.test.ts`.
+- The Stripe key is a restricted key (Customers Read, Checkout Sessions Write, Prices Write, Products Read), stored only in Cloudflare: `npx wrangler secret put STRIPE_KEY` (add `--env sandbox` for the test one). Paste the key only when it asks; never put it in a file or a chat.
+- Products and settings are in `server/pay/wrangler.toml`. Errors show on a plain "Almost." page; `npx wrangler tail [--env sandbox]` shows what went wrong.
+- With `server` empty, the site falls back to the payment links below (and an email for monthly Other).
 
 - The payment links go in `DONATE_LINKS` in `src/site.ts`: one per choice (monthly or once, times €10, €25, €50 or "other", where people type the amount). Make them in the payment provider's dashboard once the foundation has its bank account.
 - After paying, the payment provider should send people to `https://sambastreet.charity/donate/thank-you/` (set this in the payment link's settings).
@@ -129,7 +138,7 @@ The stage is `A`, `B`, `semi 1`, `semi 2` or `final`. Fill in `winner` only when
 The site is live on **https://sambastreet.charity** since 13 December 2026, before the registration. Changes are made on the branch `fundraising`, checked on **https://test.sambastreet.charity** (hidden from search engines), and then put live. Once Stichting Samba Street is registered:
 
 1. Fill in `FOUNDATION` in `src/site.ts`: the KvK number and RSIN are in (December 2026); the IBAN follows once there is a bank account. The address and the board stay off the site on purpose. Set `anbi: true` only once the Belastingdienst has granted ANBI status.
-2. The Stripe payment links are in `PAYMENT_LINKS` in `src/site.ts` (live since 25 December 2026), made with `private/stripe/make-links.py` and the Stripe CLI. Monthly Other and your own amount on a season ticket still open an email: Stripe's links can't do a monthly amount people type themselves, so that needs a small server of our own. The boards still open an email too. Go through the text of the donate and thank-you pages, and check that the amounts in `START_BUDGET` and `MONTHLY_BUDGET` are still right.
+2. The Stripe payment links are in `PAYMENT_LINKS` in `src/site.ts` (live since 25 December 2026), made with `private/stripe/make-links.py` and the Stripe CLI. Since 26 December 2026 the donate box and the seats go through [the donate server](#the-donate-server); the links are the fallback. The boards still open an email. Go through the text of the donate and thank-you pages, and check that the amounts in `START_BUDGET` and `MONTHLY_BUDGET` are still right.
 3. The first €100 in `data/finances.csv` was paid into the new bank account in December 2026.
 4. Check everything on the test site.
 5. Put it live (see below).
